@@ -1,8 +1,8 @@
-import Razorpay from 'razorpay';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendOrderConfirmationOnce, type ConfirmedOrder } from '@/lib/order-confirmation';
 import { verifyHmacHex } from '@/lib/payment-security';
+import { createRazorpay } from '@/lib/razorpay';
 import { createServiceClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     const eventPayment = parsed.data.payload.payment?.entity;
     if (!eventPayment) throw new Error('Webhook payment is missing.');
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const razorpay = createRazorpay(keyId, keySecret);
     const [remoteOrder, payment] = await Promise.all([
       razorpay.orders.fetch(eventPayment.order_id),
       razorpay.payments.fetch(eventPayment.id),

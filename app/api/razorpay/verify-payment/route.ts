@@ -1,8 +1,8 @@
-import Razorpay from 'razorpay';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendOrderConfirmationOnce, type ConfirmedOrder } from '@/lib/order-confirmation';
 import { verifyCheckoutSignature } from '@/lib/payment-security';
+import { createRazorpay } from '@/lib/razorpay';
 import { isSameOriginRequest } from '@/lib/request-security';
 import { createServiceClient } from '@/lib/supabase/server';
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Payment does not belong to this checkout.' }, { status: 400 });
     }
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const razorpay = createRazorpay(keyId, keySecret);
     const [remoteOrder, fetchedPayment] = await Promise.all([
       razorpay.orders.fetch(payload.razorpay_order_id),
       razorpay.payments.fetch(payload.razorpay_payment_id),

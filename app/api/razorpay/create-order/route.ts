@@ -1,8 +1,8 @@
-import Razorpay from 'razorpay';
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { addressSchema, calculateOrder, cartItemsSchema } from '@/lib/commerce';
+import { createRazorpay } from '@/lib/razorpay';
 import { isSameOriginRequest } from '@/lib/request-security';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 
@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       checkout = inserted.data;
     }
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const razorpay = createRazorpay(keyId, keySecret);
     const receipt = `dm_${checkout.id.replaceAll('-', '').slice(0, 32)}`;
     const { data: claimed, error: claimError } = await service.rpc(
       'claim_checkout_order_creation',
